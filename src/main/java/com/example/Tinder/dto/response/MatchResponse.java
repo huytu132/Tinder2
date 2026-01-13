@@ -14,4 +14,5 @@ public class MatchResponse {
     private Long userId1;
     private Long userId2;
     private LocalDateTime createdAt;
+    private String conversationMessage;
 }

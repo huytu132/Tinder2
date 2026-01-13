@@ -61,10 +61,4 @@ public class UserService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         return userMapper.toResponse(user);
     }
-
-    public UserResponse getCurrentUser(String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        return userMapper.toResponse(user);
-    }
 }

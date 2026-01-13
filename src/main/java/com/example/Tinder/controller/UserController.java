@@ -8,10 +8,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.attribute.UserPrincipal;
 import java.util.List;
 
 @RestController
@@ -23,10 +26,10 @@ public class UserController {
 
     @GetMapping("/home")
     @Operation(summary = "Home endpoint")
-    public String home() {
+    public String home(@AuthenticationPrincipal UserPrincipal user) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        System.out.println("Authenticated user: " + username);
+        String userId = authentication.getName();
+        System.out.println("Authenticated user: " + userId);
         return "User Service is up and running!";
     }
 
@@ -34,8 +37,9 @@ public class UserController {
     @Operation(summary = "Get current authenticated user")
     public ResponseEntity<UserResponse> getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        UserResponse response = userService.getCurrentUser(username);
+        String userId = authentication.getName();
+
+        UserResponse response = userService.getUserById(Long.parseLong(userId));
         return ResponseEntity.ok(response);
     }
 
@@ -48,6 +52,7 @@ public class UserController {
 
     @DeleteMapping("/{userId}")
     @Operation(summary = "Delete a user by ID")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> deleteUser(@PathVariable Long userId) {
         userService.deleteUser(userId);
         return ResponseEntity.ok("User deleted successfully");
@@ -56,8 +61,9 @@ public class UserController {
     @PatchMapping("/{userId}")
     @Operation(summary = "Update a user by ID")
     public ResponseEntity<UserResponse> updateUser(
-            @PathVariable Long userId,
             @Valid @RequestBody UserUpdateRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long userId = Long.parseLong(authentication.getName());
         UserResponse response = userService.updateUser(userId, request);
         return ResponseEntity.ok(response);
     }

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 public class SwipeMapper {
     public Swipe toEntity(SwipeRequest request){
         return Swipe.builder()
-                .fromUserId(request.getFromUserId())
                 .toUserId(request.getToUserId())
                 .liked(request.isLiked())
                 .build();

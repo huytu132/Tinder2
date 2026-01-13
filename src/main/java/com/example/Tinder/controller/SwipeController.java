@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +23,9 @@ public class SwipeController {
     @PostMapping
     @Operation(summary = "Create swipe", description = "Create a new swipe action")
     public ResponseEntity<SwipeResponse> createSwipe(@RequestBody SwipeRequest request) {
-        SwipeResponse response = swipeService.swipe(request);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long fromUserId = Long.parseLong(authentication.getName());
+        SwipeResponse response = swipeService.swipe(fromUserId, request);
         return ResponseEntity.ok(response);
     }
 
