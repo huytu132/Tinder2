@@ -12,19 +12,26 @@ import org.springframework.stereotype.Service;
 public class MatchService {
     private final MatchRepository matchRepository;
     private final MatchMapper matchMapper;
+    private final ConversationService conversationService;
 
     public MatchResponse createMatch(Long userId1, Long userId2) {
         if (matchRepository.existsByUserId1AndUserId2(userId1, userId2) ||
             matchRepository.existsByUserId1AndUserId2(userId2, userId1)) {
             throw new IllegalArgumentException("Match already exists between these users.");
         }
-        // Logic to create and save a match between userId1 and userId2
-        // This is a placeholder implementation
+
         Match match = Match.builder()
                 .userId1(userId1)
                 .userId2(userId2)
                 .build();
+
         Match savedMatch = matchRepository.save(match);
-        return matchMapper.toResponse(savedMatch);
+
+        String message = conversationService.createConversation(savedMatch.getId(), savedMatch.getUserId1(), savedMatch.getUserId2());
+
+        MatchResponse response = matchMapper.toResponse(savedMatch);
+        response.setConversationMessage(message);
+
+        return response;
     }
 }

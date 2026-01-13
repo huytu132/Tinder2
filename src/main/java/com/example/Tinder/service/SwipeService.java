@@ -17,9 +17,9 @@ public class SwipeService {
     private final SwipeMapper swipeMapper;
     private final MatchService matchService;
 
-    public SwipeResponse swipe(SwipeRequest request){
+    public SwipeResponse swipe(Long fromUserId, SwipeRequest request){
         Swipe swipes = Swipe.builder()
-                .fromUserId(request.getFromUserId())
+                .fromUserId(fromUserId)
                 .toUserId(request.getToUserId())
                 .liked(request.isLiked())
                 .build();
@@ -29,10 +29,10 @@ public class SwipeService {
 
         if (request.isLiked()) {
             if (swipeRepository.existsByToUserIdAndFromUserIdAndLiked(
-                    request.getFromUserId(),
+                    fromUserId,
                     request.getToUserId(),
                     true)) {
-                matchService.createMatch(request.getFromUserId(), request.getToUserId());
+                matchService.createMatch(fromUserId, request.getToUserId());
                 response.setMatched(true);
             }
         }else {

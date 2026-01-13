@@ -58,17 +58,16 @@ public class AuthenticationService {
             throw new IllegalArgumentException("Invalid username or password");
         }
         var accessToken = generateToken(user);
-        AuthenticationResponse authenticationResponse = AuthenticationResponse
+        return AuthenticationResponse
                 .builder()
                 .accessToken(accessToken)
                 .build();
-        return authenticationResponse;
     }
 
     public String generateToken(User user){
         JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-                .subject(user.getUsername())
+                .subject(user.getId().toString())
                 .issuer("com.example.Tinder")
                 .issueTime(new Date())
                 .expirationTime(new Date(Instant.now().plus(1, ChronoUnit.HOURS).toEpochMilli()))
